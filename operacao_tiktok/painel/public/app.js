@@ -10,6 +10,8 @@ const els = {
   btnDisconnect: document.getElementById("btnDisconnect"),
   kpiGrid: document.getElementById("kpiGrid"),
   pipeline: document.getElementById("pipeline"),
+  kanbanBoard: document.getElementById("kanbanBoard"),
+  btnAutoKanban: document.getElementById("btnAutoKanban"),
   stageTools: document.getElementById("stageTools"),
   stageToolsHint: document.getElementById("stageToolsHint"),
   humanPending: document.getElementById("humanPending"),
@@ -95,6 +97,57 @@ function renderPipeline() {
     .join("");
 }
 
+function renderKanban() {
+  const lanes = state.data.kanban?.lanes || [];
+  const buckets = {};
+  for (const lane of lanes) buckets[lane.id] = [];
+  for (const c of state.data.contents) {
+    if (c.human_pending?.length) {
+      buckets.pendencia_humana = buckets.pendencia_humana || [];
+      buckets.pendencia_humana.push(c);
+    } else {
+      const lane = c.kanban_lane || "backlog_semanal";
+      buckets[lane] = buckets[lane] || [];
+      buckets[lane].push(c);
+    }
+  }
+
+  els.kanbanBoard.innerHTML = lanes
+    .map((lane) => {
+      const cards = buckets[lane.id] || [];
+      return `
+        <section class="lane">
+          <div class="lane-head">
+            <strong>${lane.name}</strong>
+            <span class="pill">${cards.length}</span>
+          </div>
+          <ul class="lane-list">
+            ${
+              cards.length
+                ? cards
+                    .slice(0, 20)
+                    .map((c) => {
+                      const pendTag = c.human_pending?.length ? `<span class="dot">pendencia humana</span>` : "";
+                      const qaTag = c.qa_passed ? `<span class="dot">qa ok</span>` : "";
+                      const affTag = c.affiliate_url ? `<span class="dot">afiliado</span>` : "";
+                      return `
+                        <li class="card-mini" data-open="${c.id_conteudo}">
+                          <span class="id">${c.id_conteudo}</span>
+                          <span class="title">${c.objetivo}</span>
+                          <div class="meta">${qaTag}${affTag}${pendTag}</div>
+                        </li>
+                      `;
+                    })
+                    .join("")
+                : `<li class="card-mini"><span class="title">Sem cards</span></li>`
+            }
+          </ul>
+        </section>
+      `;
+    })
+    .join("");
+}
+
 function renderStageTools(stageId) {
   const stage = state.data.pipeline.find((s) => s.id === stageId);
   const tools = stageId && stageId !== "all" ? toolsForStage(stageId) : state.data.tools.slice(0, 6);
@@ -169,6 +222,16 @@ function renderTable() {
         </tr>`;
     })
     .join("");
+}
+
+async function runKanbanAutomation() {
+  const res = await fetch("/api/kanban/auto", { method: "POST" });
+  const json = await res.json();
+  if (!res.ok) {
+    alert(json.error || "Falha na automacao do kanban");
+    return;
+  }
+  await loadDashboard();
 }
 
 function openContent(id) {
@@ -274,6 +337,16 @@ function bindEvents() {
     openContent(btn.dataset.open);
   });
 
+  els.kanbanBoard.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-open]");
+    if (!card) return;
+    openContent(card.dataset.open);
+  });
+
+  els.btnAutoKanban.addEventListener("click", () => {
+    runKanbanAutomation().catch((err) => alert(err.message));
+  });
+
   els.btnSaveContent.addEventListener("click", () => {
     saveContent().catch((err) => {
       els.dialogMsg.textContent = err.message;
@@ -312,6 +385,7 @@ async function loadDashboard() {
   renderConnection();
   renderKpis();
   renderPipeline();
+  renderKanban();
   renderStageTools(state.selectedStage);
   renderPending();
   renderTable();

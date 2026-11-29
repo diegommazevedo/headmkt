@@ -33,6 +33,7 @@ function loadCalendar() {
     return {
       ...row,
       stage: override.stage || inferStage(row.status),
+      kanban_lane: override.kanban_lane || "",
       affiliate_url: override.affiliate_url || "",
       video_url: override.video_url || "",
       qa_passed: Boolean(override.qa_passed),
@@ -66,11 +67,45 @@ app.get("/api/health", (_req, res) => {
 app.get("/api/dashboard", (_req, res) => {
   try {
     const store = readStore();
-    const calendar = loadCalendar();
+    const weekKey = isoWeekKey();
+    const calendarRaw = loadCalendar();
+    const unpublished = calendarRaw.filter((c) => c.status !== "Publicado" && c.stage !== "metricas");
+    const dailySet = new Set(
+      unpublished
+        .sort((a, b) => String(a.id_conteudo).localeCompare(String(b.id_conteudo)))
+        .slice(0, 7)
+        .map((c) => c.id_conteudo)
+    );
+    const calendar = calendarRaw.map((c) => {
+      const lane = c.kanban_lane || laneForContent(c, dailySet);
+      return {
+        ...c,
+        kanban_lane: lane,
+        human_pending: buildHumanPendingByContent({ ...c, kanban_lane: lane }),
+      };
+    });
     const tools = loadJson("data/tools.json").tools;
     const pipeline = loadJson("data/pipeline.json").stages;
+    const kanbanLanes = [
+      { id: "backlog_semanal", name: "Product Backlog (Semanal)" },
+      { id: "cards_posts_semanais", name: "Cards Posts Semanais" },
+      { id: "cards_posts_diarios", name: "Cards Posts Diarios" },
+      { id: "em_producao", name: "Em Producao" },
+      { id: "em_revisao", name: "Em Revisao/QA" },
+      { id: "agendado", name: "Agendado/Publicacao" },
+      { id: "publicado", name: "Publicado/Metricas" },
+      { id: "pendencia_humana", name: "Pendencia Humana" },
+    ];
     const byStage = pipeline.reduce((acc, s) => {
       acc[s.id] = calendar.filter((c) => c.stage === s.id).length;
+      return acc;
+    }, {});
+    const byLane = kanbanLanes.reduce((acc, lane) => {
+      if (lane.id === "pendencia_humana") {
+        acc[lane.id] = calendar.filter((c) => c.human_pending.length > 0).length;
+      } else {
+        acc[lane.id] = calendar.filter((c) => c.kanban_lane === lane.id).length;
+      }
       return acc;
     }, {});
 
@@ -83,9 +118,14 @@ app.get("/api/dashboard", (_req, res) => {
       summary: {
         total: calendar.length,
         byStage,
+        byLane,
         qaReady: calendar.filter((c) => c.qa_passed).length,
         withAffiliate: calendar.filter((c) => c.affiliate_url).length,
         published: calendar.filter((c) => c.stage === "metricas" || c.status === "Publicado").length,
+      },
+      kanban: {
+        weekKey,
+        lanes: kanbanLanes,
       },
       pipeline,
       tools,
@@ -113,7 +153,7 @@ app.get("/api/pipeline", (_req, res) => {
 
 app.patch("/api/contents/:id", (req, res) => {
   const id = req.params.id;
-  const allowed = ["stage", "affiliate_url", "video_url", "qa_passed", "notes", "status"];
+  const allowed = ["stage", "affiliate_url", "video_url", "qa_passed", "notes", "status", "kanban_lane"];
   const patch = {};
   for (const key of allowed) {
     if (req.body[key] !== undefined) patch[key] = req.body[key];
@@ -130,6 +170,70 @@ app.patch("/api/contents/:id", (req, res) => {
 
   pushDecision(`Conteúdo ${id} atualizado: ${Object.keys(patch).join(", ")}`);
   res.json({ ok: true, content: store.contents[id] });
+});
+
+function isoWeekKey(date = new Date()) {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+}
+
+function laneForContent(content, weeklyDailySet) {
+  if (content.status === "Publicado" || content.stage === "metricas") return "publicado";
+  if (content.stage === "publicacao" && content.video_url && content.qa_passed) return "agendado";
+  if (content.stage === "qa" || content.qa_passed) return "em_revisao";
+  if (["producao", "edicao", "criativo"].includes(content.stage) || content.video_url) return "em_producao";
+  if (weeklyDailySet.has(content.id_conteudo)) return "cards_posts_diarios";
+  if (content.stage === "calendario") return "cards_posts_semanais";
+  return "backlog_semanal";
+}
+
+function buildHumanPendingByContent(content) {
+  const pending = [];
+  if (!content.affiliate_url && ["cards_posts_diarios", "em_producao", "agendado"].includes(content.kanban_lane)) {
+    pending.push("Vincular link de afiliado oficial");
+  }
+  if (!content.video_url && ["em_producao", "em_revisao", "agendado"].includes(content.kanban_lane)) {
+    pending.push("Gerar/subir URL pública do vídeo");
+  }
+  if (!content.qa_passed && ["em_revisao", "agendado"].includes(content.kanban_lane)) {
+    pending.push("Concluir QA de conteúdo");
+  }
+  return pending;
+}
+
+app.post("/api/kanban/auto", (_req, res) => {
+  const calendar = loadCalendar();
+  const weekKey = isoWeekKey();
+  const unpublished = calendar.filter((c) => c.status !== "Publicado" && c.stage !== "metricas");
+  const dailyBatch = unpublished
+    .sort((a, b) => String(a.id_conteudo).localeCompare(String(b.id_conteudo)))
+    .slice(0, 7)
+    .map((c) => c.id_conteudo);
+  const dailySet = new Set(dailyBatch);
+
+  const changes = [];
+  updateStore((s) => {
+    for (const c of calendar) {
+      const target = laneForContent(c, dailySet);
+      const prev = s.contents[c.id_conteudo]?.kanban_lane;
+      if (prev !== target) {
+        s.contents[c.id_conteudo] = {
+          ...(s.contents[c.id_conteudo] || {}),
+          kanban_lane: target,
+          last_update: new Date().toISOString(),
+        };
+        changes.push({ id: c.id_conteudo, from: prev || "(vazio)", to: target });
+      }
+    }
+    return s;
+  });
+
+  pushDecision(`Kanban auto-organizado para ${weekKey} (${changes.length} cards atualizados).`);
+  res.json({ ok: true, weekKey, changes });
 });
 
 app.post("/api/metrics/:id", (req, res) => {

@@ -19,6 +19,26 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Preflight dos secrets obrigatórios
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}
+        run: |
+          set -euo pipefail
+          faltando=()
+          [ -n "${VPS_HOST}" ] || faltando+=("VPS_HOST")
+          [ -n "${VPS_USER}" ] || faltando+=("VPS_USER")
+          [ -n "${VPS_SSH_KEY}" ] || faltando+=("VPS_SSH_KEY")
+          [ -n "${VPS_APP_DIR}" ] || faltando+=("VPS_APP_DIR")
+
+          if [ "${#faltando[@]}" -gt 0 ]; then
+            echo "::error::Secrets ausentes: ${faltando[*]}"
+            echo "::error::Configure em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
       - name: Upload project to VPS
         uses: appleboy/scp-action@v0.1.7
         with:

@@ -46,3 +46,8 @@ Sem auditoria do app TikTok, posts via Direct Post tendem a ficar privados (`SEL
 - `GET /api/tiktok/connect`
 - `POST /api/tiktok/publish`
 - `PATCH /api/contents/:id`
+
+## Deploy automático na VPS
+
+Já existe workflow pronto em `.github/workflows/deploy-vps.yml` para deploy a cada push na `master`.
+Configure os secrets descritos em `DEPLOY_VPS.md`.

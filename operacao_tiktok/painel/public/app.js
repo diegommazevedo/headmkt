@@ -15,6 +15,7 @@ const els = {
   stageTools: document.getElementById("stageTools"),
   stageToolsHint: document.getElementById("stageToolsHint"),
   humanPending: document.getElementById("humanPending"),
+  opsAlerts: document.getElementById("opsAlerts"),
   decisions: document.getElementById("decisions"),
   contentRows: document.getElementById("contentRows"),
   stageFilter: document.getElementById("stageFilter"),
@@ -130,11 +131,12 @@ function renderKanban() {
                       const pendTag = c.human_pending?.length ? `<span class="dot">pendencia humana</span>` : "";
                       const qaTag = c.qa_passed ? `<span class="dot">qa ok</span>` : "";
                       const affTag = c.affiliate_url ? `<span class="dot">afiliado</span>` : "";
+                      const slaTag = c.sla ? `<span class="dot ${c.sla.status}">sla ${c.sla.status} (${c.sla.age_days}/${c.sla.limit_days}d)</span>` : "";
                       return `
                         <li class="card-mini" data-open="${c.id_conteudo}">
                           <span class="id">${c.id_conteudo}</span>
                           <span class="title">${c.objetivo}</span>
-                          <div class="meta">${qaTag}${affTag}${pendTag}</div>
+                          <div class="meta">${qaTag}${affTag}${pendTag}${slaTag}</div>
                         </li>
                       `;
                     })
@@ -178,6 +180,10 @@ function renderStageTools(stageId) {
 
 function renderPending() {
   els.humanPending.innerHTML = state.data.humanPending.map((x) => `<li>${x}</li>`).join("");
+  els.opsAlerts.innerHTML = (state.data.alerts || [])
+    .slice(0, 20)
+    .map((a) => `<li class="${a.level}"><strong>${a.content_id}</strong> — ${a.message}</li>`)
+    .join("") || `<li class="info">Sem alertas no momento.</li>`;
   els.decisions.innerHTML = (state.data.decisions || [])
     .slice(0, 8)
     .map((d) => `<li>${d.at?.slice(0, 19).replace("T", " ")} · ${d.message}</li>`)
@@ -210,7 +216,7 @@ function renderTable() {
             <span style="color:var(--muted)">${c.angulo}</span>
           </td>
           <td data-label="Formato">${c.formato}<br /><span class="mono">${c.duracao_seg}s</span></td>
-          <td data-label="Estágio"><span class="pill">${stageName}</span></td>
+          <td data-label="Estágio"><span class="pill">${stageName}</span>${c.sla ? `<br /><span class="mono">SLA ${c.sla.status}: ${c.sla.age_days}/${c.sla.limit_days}d</span>` : ""}</td>
           <td data-label="Afiliado">${c.affiliate_url ? `<a href="${c.affiliate_url}" target="_blank" rel="noopener">link</a>` : "—"}</td>
           <td class="actions" data-label="Ações">
             <button class="btn small" data-open="${c.id_conteudo}" type="button">Operar</button>

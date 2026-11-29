@@ -34,6 +34,7 @@ function loadCalendar() {
       ...row,
       stage: override.stage || inferStage(row.status),
       kanban_lane: override.kanban_lane || "",
+      first_seen_at: override.first_seen_at || null,
       affiliate_url: override.affiliate_url || "",
       video_url: override.video_url || "",
       qa_passed: Boolean(override.qa_passed),
@@ -76,14 +77,26 @@ app.get("/api/dashboard", (_req, res) => {
         .slice(0, 7)
         .map((c) => c.id_conteudo)
     );
+    const policy = getSlaPolicy();
+    const now = new Date();
     const calendar = calendarRaw.map((c) => {
       const lane = c.kanban_lane || laneForContent(c, dailySet);
-      return {
+      const merged = {
         ...c,
         kanban_lane: lane,
         human_pending: buildHumanPendingByContent({ ...c, kanban_lane: lane }),
       };
+      return {
+        ...merged,
+        sla: buildSlaForContent(merged, now, policy),
+      };
     });
+    const alerts = buildOperationalAlerts(calendar);
+    const slaSummary = {
+      green: calendar.filter((c) => c.sla.status === "green").length,
+      yellow: calendar.filter((c) => c.sla.status === "yellow").length,
+      red: calendar.filter((c) => c.sla.status === "red").length,
+    };
     const tools = loadJson("data/tools.json").tools;
     const pipeline = loadJson("data/pipeline.json").stages;
     const kanbanLanes = [
@@ -119,6 +132,7 @@ app.get("/api/dashboard", (_req, res) => {
         total: calendar.length,
         byStage,
         byLane,
+        sla: slaSummary,
         qaReady: calendar.filter((c) => c.qa_passed).length,
         withAffiliate: calendar.filter((c) => c.affiliate_url).length,
         published: calendar.filter((c) => c.stage === "metricas" || c.status === "Publicado").length,
@@ -126,10 +140,12 @@ app.get("/api/dashboard", (_req, res) => {
       kanban: {
         weekKey,
         lanes: kanbanLanes,
+        sla_policy: policy,
       },
       pipeline,
       tools,
       contents: calendar,
+      alerts,
       decisions: store.decisions,
       humanPending: [
         !store.connection.openId ? "Conectar conta TikTok via OAuth" : null,
@@ -205,6 +221,74 @@ function buildHumanPendingByContent(content) {
   return pending;
 }
 
+function getSlaPolicy() {
+  return {
+    backlog_semanal: 7,
+    cards_posts_semanais: 5,
+    cards_posts_diarios: 2,
+    em_producao: 2,
+    em_revisao: 1,
+    agendado: 1,
+    publicado: 9999,
+    pendencia_humana: 1,
+  };
+}
+
+function daysBetween(fromIso, toDate = new Date()) {
+  if (!fromIso) return 0;
+  const from = new Date(fromIso);
+  if (Number.isNaN(from.getTime())) return 0;
+  return Math.max(0, Math.floor((toDate.getTime() - from.getTime()) / 86400000));
+}
+
+function buildSlaForContent(content, now, policy) {
+  const lane = content.human_pending?.length ? "pendencia_humana" : content.kanban_lane;
+  const limit = policy[lane] ?? 2;
+  const age = daysBetween(content.first_seen_at || content.last_update, now);
+  const ratio = limit > 0 ? age / limit : 0;
+  let status = "green";
+  if (ratio >= 1) status = "red";
+  else if (ratio >= 0.7) status = "yellow";
+  return {
+    lane,
+    limit_days: limit,
+    age_days: age,
+    remaining_days: Math.max(0, limit - age),
+    status,
+  };
+}
+
+function buildOperationalAlerts(contents) {
+  const alerts = [];
+  for (const c of contents) {
+    if (c.sla.status === "red") {
+      alerts.push({
+        level: "critical",
+        type: "sla_overdue",
+        content_id: c.id_conteudo,
+        message: `${c.id_conteudo} estourou SLA em ${c.sla.lane} (idade ${c.sla.age_days}d / limite ${c.sla.limit_days}d).`,
+      });
+    } else if (c.sla.status === "yellow") {
+      alerts.push({
+        level: "warning",
+        type: "sla_risk",
+        content_id: c.id_conteudo,
+        message: `${c.id_conteudo} perto do limite de SLA em ${c.sla.lane} (${c.sla.age_days}/${c.sla.limit_days}d).`,
+      });
+    }
+    if (c.human_pending.length > 0) {
+      alerts.push({
+        level: "info",
+        type: "human_pending",
+        content_id: c.id_conteudo,
+        message: `${c.id_conteudo} requer ação humana: ${c.human_pending.join("; ")}.`,
+      });
+    }
+  }
+  const priority = { critical: 0, warning: 1, info: 2 };
+  return alerts.sort((a, b) => priority[a.level] - priority[b.level]).slice(0, 50);
+}
+
 app.post("/api/kanban/auto", (_req, res) => {
   const calendar = loadCalendar();
   const weekKey = isoWeekKey();
@@ -224,9 +308,15 @@ app.post("/api/kanban/auto", (_req, res) => {
         s.contents[c.id_conteudo] = {
           ...(s.contents[c.id_conteudo] || {}),
           kanban_lane: target,
+          first_seen_at: s.contents[c.id_conteudo]?.first_seen_at || new Date().toISOString(),
           last_update: new Date().toISOString(),
         };
         changes.push({ id: c.id_conteudo, from: prev || "(vazio)", to: target });
+      } else if (!s.contents[c.id_conteudo]?.first_seen_at) {
+        s.contents[c.id_conteudo] = {
+          ...(s.contents[c.id_conteudo] || {}),
+          first_seen_at: new Date().toISOString(),
+        };
       }
     }
     return s;
@@ -430,6 +520,43 @@ app.post("/api/tiktok/publish", async (req, res) => {
   } catch (err) {
     res.status(400).json({ ok: false, error: err.message });
   }
+});
+
+app.get("/api/diagnostics", (_req, res) => {
+  const store = readStore();
+  const calendar = loadCalendar();
+  const hasCreds = Boolean(process.env.TIKTOK_CLIENT_KEY && process.env.TIKTOK_CLIENT_SECRET);
+  const demoMode = String(process.env.TIKTOK_DEMO_MODE || "true").toLowerCase() !== "false";
+
+  res.json({
+    ok: true,
+    generated_at: new Date().toISOString(),
+    modules: {
+      dashboard_ui: "implemented",
+      mobile_responsive_ui: "implemented",
+      kanban_weekly_daily: "implemented",
+      sla_semaphore_alerts: "implemented",
+      tiktok_oauth: "implemented",
+      tiktok_direct_post_api: "implemented",
+      external_tools_links: "implemented",
+      metrics_feedback_loop: "implemented",
+      auto_lane_movement: "implemented",
+      human_pending_notifications: "implemented",
+      pwa_installable: "pending",
+      domain_https_reverse_proxy: "pending",
+    },
+    integrations: {
+      github_actions_vps_deploy: "implemented",
+      pm2_runtime: "implemented",
+      tiktok_api_mode: demoMode ? "demo" : "real",
+    },
+    operational_snapshot: {
+      total_contents: calendar.length,
+      connection_status: store.connection.status,
+      has_credentials: hasCreds,
+      demo_mode: demoMode,
+    },
+  });
 });
 
 app.get("*", (_req, res) => {

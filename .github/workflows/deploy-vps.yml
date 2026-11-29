@@ -58,11 +58,37 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT || 22 }}
           script: |
-            cd ${{ secrets.VPS_APP_DIR }}
+            set -e
+
+            # Garante dependências de runtime na VPS
+            if ! command -v npm >/dev/null 2>&1; then
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update -y
+              apt-get install -y curl ca-certificates gnupg
+              if [ ! -f /etc/apt/keyrings/nodesource.gpg ]; then
+                mkdir -p /etc/apt/keyrings
+                curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
+              fi
+              if [ ! -f /etc/apt/sources.list.d/nodesource.list ]; then
+                echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_20.x nodistro main" > /etc/apt/sources.list.d/nodesource.list
+              fi
+              apt-get update -y
+              apt-get install -y nodejs
+            fi
+
+            if ! command -v pm2 >/dev/null 2>&1; then
+              npm install -g pm2
+            fi
+
+            mkdir -p "${{ secrets.VPS_APP_DIR }}"
+            cd "${{ secrets.VPS_APP_DIR }}"
+
             npm ci --omit=dev
+
             if [ ! -f .env ]; then
               cp .env.example .env
             fi
+
             pm2 describe headmkt-painel > /dev/null 2>&1 || pm2 start server.js --name headmkt-painel
             pm2 restart headmkt-painel
             pm2 save

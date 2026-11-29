@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HeadMKT — Painel Central TikTok</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">HM</span>
+      <div>
+        <h1>HeadMKT Central</h1>
+        <p>Social commerce TikTok · produção em lote · API</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div id="connectionBadge" class="badge bad">Desconectado</div>
+      <a class="btn primary" id="btnConnect" href="/api/tiktok/connect">Conectar TikTok (OAuth)</a>
+      <button class="btn ghost" id="btnDisconnect" type="button" hidden>Desconectar</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="hero-ops">
+      <div>
+        <p class="eyebrow">Painel operacional</p>
+        <h2>Fluxo completo com API e ferramentas externas no ponto certo</h2>
+        <p class="lede">A IA orquestra estratégia, roteiro, QA e publicação. Quando o estágio exige vídeo, afiliação ou scheduler, o painel abre a ferramenta pronta.</p>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>Pipeline de produção</h3>
+        <p>Clique em um estágio para filtrar conteúdos e ver as ferramentas da etapa.</p>
+      </div>
+      <div class="pipeline" id="pipeline"></div>
+    </section>
+
+    <section class="two-col">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Ferramentas do estágio</h3>
+          <p id="stageToolsHint">Selecione um estágio no pipeline.</p>
+        </div>
+        <div class="tools" id="stageTools"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Pendências humanas</h3>
+          <p>Somente o que a plataforma exige de você.</p>
+        </div>
+        <ul class="pending" id="humanPending"></ul>
+        <div class="panel-head tight">
+          <h3>Histórico de decisões</h3>
+        </div>
+        <ul class="decisions" id="decisions"></ul>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head row">
+        <div>
+          <h3>Fila de conteúdos</h3>
+          <p>Calendário editorial + status operacional local.</p>
+        </div>
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="Buscar ID, ângulo, CTA..." />
+          <select id="stageFilter">
+            <option value="all">Todos os estágios</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Objetivo</th>
+              <th>Formato</th>
+              <th>Estágio</th>
+              <th>Afiliado</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="contentRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="contentDialog">
+    <form method="dialog" class="dialog-card" id="contentForm">
+      <header>
+        <h3 id="dialogTitle">Conteúdo</h3>
+        <button value="cancel" class="btn ghost" type="submit">Fechar</button>
+      </header>
+      <div class="dialog-body">
+        <input type="hidden" id="dlgId" />
+        <label>Estágio
+          <select id="dlgStage"></select>
+        </label>
+        <label>Link afiliado
+          <input id="dlgAffiliate" type="url" placeholder="https://..." />
+        </label>
+        <label>URL do vídeo (MP4 público p/ API)
+          <input id="dlgVideo" type="url" placeholder="https://cdn.../video.mp4" />
+        </label>
+        <label>Legenda / título para publicação
+          <textarea id="dlgTitle" rows="3" placeholder="Legenda com CTA e hashtags"></textarea>
+        </label>
+        <label class="check">
+          <input id="dlgQa" type="checkbox" />
+          QA aprovado
+        </label>
+        <label class="check">
+          <input id="dlgAigc" type="checkbox" />
+          Conteúdo gerado/editado por IA (rótulo AIGC)
+        </label>
+        <label>Privacidade na publicação
+          <select id="dlgPrivacy">
+            <option value="SELF_ONLY">Somente eu (seguro p/ testes / app sem auditoria)</option>
+            <option value="PUBLIC_TO_EVERYONE">Público</option>
+            <option value="MUTUAL_FOLLOW_FRIENDS">Amigos</option>
+          </select>
+        </label>
+        <label>Notas
+          <textarea id="dlgNotes" rows="2"></textarea>
+        </label>
+        <div class="dialog-tools" id="dlgTools"></div>
+      </div>
+      <footer>
+        <button class="btn ghost" type="button" id="btnSaveContent">Salvar</button>
+        <button class="btn primary" type="button" id="btnPublish">Publicar via API</button>
+      </footer>
+      <p class="dialog-msg" id="dialogMsg"></p>
+    </form>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

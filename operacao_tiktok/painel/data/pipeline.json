@@ -1,0 +1,92 @@
+{
+  "stages": [
+    {
+      "id": "pesquisa",
+      "name": "Pesquisa",
+      "owner": "ia",
+      "description": "Tendências, audiência e shortlist de produtos afiliados compatíveis.",
+      "actions": ["analisar_tendencias", "selecionar_produtos"],
+      "toolIds": ["creative_center", "tiktok_shop"]
+    },
+    {
+      "id": "afiliacao",
+      "name": "Afiliação",
+      "owner": "humano_ia",
+      "description": "Validar elegibilidade, comissão e link oficial do produto.",
+      "actions": ["abrir_affiliate_center", "registrar_link"],
+      "toolIds": ["tiktok_shop"]
+    },
+    {
+      "id": "calendario",
+      "name": "Calendário",
+      "owner": "ia",
+      "description": "Planejar lote editorial com objetivo, formato e CTA.",
+      "actions": ["gerar_lote"],
+      "toolIds": ["creative_center", "predis"]
+    },
+    {
+      "id": "roteiro",
+      "name": "Roteiro",
+      "owner": "ia",
+      "description": "Hook, narracão, legenda, hashtags e instruções de edição.",
+      "actions": ["abrir_roteiro"],
+      "toolIds": []
+    },
+    {
+      "id": "criativo",
+      "name": "Criativo IA",
+      "owner": "externo",
+      "description": "Gerar vídeo/criativo quando não houver gravação própria.",
+      "actions": ["abrir_gerador"],
+      "toolIds": ["pippit", "creatok", "ugclive", "topview", "symphony"]
+    },
+    {
+      "id": "producao",
+      "name": "Produção",
+      "owner": "humano_ia",
+      "description": "Gravar ou montar o ativo final 9:16.",
+      "actions": ["abrir_editor"],
+      "toolIds": ["capcut", "pippit"]
+    },
+    {
+      "id": "edicao",
+      "name": "Edição",
+      "owner": "externo",
+      "description": "Cortes, legendas, capa e variações A/B.",
+      "actions": ["abrir_editor", "reciclar_corte"],
+      "toolIds": ["capcut", "opusclip"]
+    },
+    {
+      "id": "qa",
+      "name": "QA",
+      "owner": "ia",
+      "description": "Auditoria de originalidade, veracidade, políticas e reputação.",
+      "actions": ["marcar_qa"],
+      "toolIds": []
+    },
+    {
+      "id": "publicacao",
+      "name": "Publicação",
+      "owner": "api_humano",
+      "description": "Publicar via API OAuth ou rascunho/scheduler externo.",
+      "actions": ["publicar_api", "abrir_scheduler"],
+      "toolIds": ["predis", "developers"]
+    },
+    {
+      "id": "metricas",
+      "name": "Métricas",
+      "owner": "ia",
+      "description": "Registrar desempenho e realimentar o próximo lote.",
+      "actions": ["registrar_metricas"],
+      "toolIds": []
+    },
+    {
+      "id": "integracao",
+      "name": "Integração",
+      "owner": "humano",
+      "description": "Configurar app TikTok Developers e autorizar OAuth.",
+      "actions": ["conectar_tiktok"],
+      "toolIds": ["developers"]
+    }
+  ]
+}

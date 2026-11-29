@@ -1,0 +1,103 @@
+{
+  "tools": [
+    {
+      "id": "capcut",
+      "name": "CapCut",
+      "role": "Edição e montagem vertical",
+      "stages": ["producao", "edicao"],
+      "url": "https://www.capcut.com/",
+      "cost": "Freemium",
+      "notes": "Melhor opção para editar gravação própria com legendas e cortes."
+    },
+    {
+      "id": "pippit",
+      "name": "Pippit",
+      "role": "Produto → vídeo marketing",
+      "stages": ["producao", "criativo"],
+      "url": "https://www.pippit.ai/",
+      "cost": "Freemium",
+      "notes": "Gera variações a partir de link/foto de produto; agenda posts."
+    },
+    {
+      "id": "symphony",
+      "name": "TikTok Symphony",
+      "role": "Geração nativa TikTok Ads",
+      "stages": ["criativo", "producao"],
+      "url": "https://ads.tiktok.com/business/creativecenter",
+      "cost": "Créditos / conta Business",
+      "notes": "Ferramenta oficial; use quando tiver TikTok for Business."
+    },
+    {
+      "id": "creatok",
+      "name": "CreatOK",
+      "role": "Vídeo afiliado em lote",
+      "stages": ["criativo", "producao"],
+      "url": "https://creatok.ai/",
+      "cost": "Pago (tem free limitado)",
+      "notes": "Útil para volume a partir de foto/link de produto."
+    },
+    {
+      "id": "ugclive",
+      "name": "UGCLive",
+      "role": "UGC sintético de produto",
+      "stages": ["criativo"],
+      "url": "https://ugc.live/",
+      "cost": "Pago",
+      "notes": "Quando não houver gravação própria e precisar de avatar/produto."
+    },
+    {
+      "id": "topview",
+      "name": "TopView",
+      "role": "Avatar + script de produto",
+      "stages": ["criativo", "producao"],
+      "url": "https://www.topview.ai/",
+      "cost": "Pago",
+      "notes": "Exportar e revisar antes de publicar; checar fidelidade do produto."
+    },
+    {
+      "id": "opusclip",
+      "name": "OpusClip",
+      "role": "Cortes de vídeo longo",
+      "stages": ["edicao", "republicacao"],
+      "url": "https://www.opus.pro/",
+      "cost": "Freemium",
+      "notes": "Reciclar lives, bastidores e tutoriais longos em shorts."
+    },
+    {
+      "id": "predis",
+      "name": "Predis.ai",
+      "role": "Calendário + auto-post multiplataforma",
+      "stages": ["publicacao", "calendario"],
+      "url": "https://predis.ai/",
+      "cost": "Pago",
+      "notes": "Alternativa de scheduler se a API própria ainda não estiver auditada."
+    },
+    {
+      "id": "tiktok_shop",
+      "name": "TikTok Shop Affiliate",
+      "role": "Seleção de produtos e links oficiais",
+      "stages": ["pesquisa", "afiliacao"],
+      "url": "https://affiliate.tiktok.com/",
+      "cost": "Nativo",
+      "notes": "Fonte oficial de produtos afiliados e comissões."
+    },
+    {
+      "id": "creative_center",
+      "name": "TikTok Creative Center",
+      "role": "Tendências e referências",
+      "stages": ["pesquisa", "calendario"],
+      "url": "https://ads.tiktok.com/creative/creativeCenter",
+      "cost": "Gratuito",
+      "notes": "Hashtags, anúncios top e sinais de tendência por país."
+    },
+    {
+      "id": "developers",
+      "name": "TikTok for Developers",
+      "role": "App OAuth + Content Posting API",
+      "stages": ["integracao"],
+      "url": "https://developers.tiktok.com/",
+      "cost": "Oficial",
+      "notes": "Criar app, pedir escopo video.publish e auditoria para posts públicos."
+    }
+  ]
+}

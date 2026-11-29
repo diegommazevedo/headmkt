@@ -151,15 +151,15 @@ function renderTable() {
       const stageName = state.data.pipeline.find((s) => s.id === c.stage)?.name || c.stage;
       return `
         <tr>
-          <td class="mono">${c.id_conteudo}</td>
-          <td>
+          <td class="mono" data-label="ID">${c.id_conteudo}</td>
+          <td data-label="Objetivo">
             <strong>${c.objetivo}</strong><br />
             <span style="color:var(--muted)">${c.angulo}</span>
           </td>
-          <td>${c.formato}<br /><span class="mono">${c.duracao_seg}s</span></td>
-          <td><span class="pill">${stageName}</span></td>
-          <td>${c.affiliate_url ? `<a href="${c.affiliate_url}" target="_blank" rel="noopener">link</a>` : "—"}</td>
-          <td class="actions">
+          <td data-label="Formato">${c.formato}<br /><span class="mono">${c.duracao_seg}s</span></td>
+          <td data-label="Estágio"><span class="pill">${stageName}</span></td>
+          <td data-label="Afiliado">${c.affiliate_url ? `<a href="${c.affiliate_url}" target="_blank" rel="noopener">link</a>` : "—"}</td>
+          <td class="actions" data-label="Ações">
             <button class="btn small" data-open="${c.id_conteudo}" type="button">Operar</button>
             ${toolsForStage(c.stage)
               .slice(0, 2)

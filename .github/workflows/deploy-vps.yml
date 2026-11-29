@@ -60,11 +60,28 @@ jobs:
           script: |
             set -e
 
-            # Garante dependências de runtime na VPS
+            wait_apt_lock() {
+              i=0
+              while fuser /var/lib/apt/lists/lock >/dev/null 2>&1 || fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1 || fuser /var/lib/dpkg/lock >/dev/null 2>&1; do
+                i=$((i+1))
+                if [ "$i" -gt 40 ]; then
+                  echo "Timeout aguardando lock do apt/dpkg"
+                  return 1
+                fi
+                echo "Aguardando lock do apt/dpkg liberar... tentativa $i"
+                sleep 3
+              done
+            }
+
+            apt_safe() {
+              wait_apt_lock
+              apt-get "$@"
+            }
+
             if ! command -v npm >/dev/null 2>&1; then
               export DEBIAN_FRONTEND=noninteractive
-              apt-get update -y
-              apt-get install -y curl ca-certificates gnupg
+              apt_safe update -y
+              apt_safe install -y curl ca-certificates gnupg psmisc
               if [ ! -f /etc/apt/keyrings/nodesource.gpg ]; then
                 mkdir -p /etc/apt/keyrings
                 curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
@@ -72,8 +89,8 @@ jobs:
               if [ ! -f /etc/apt/sources.list.d/nodesource.list ]; then
                 echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_20.x nodistro main" > /etc/apt/sources.list.d/nodesource.list
               fi
-              apt-get update -y
-              apt-get install -y nodejs
+              apt_safe update -y
+              apt_safe install -y nodejs
             fi
 
             if ! command -v pm2 >/dev/null 2>&1; then

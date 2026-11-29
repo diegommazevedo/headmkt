@@ -23,7 +23,9 @@ function loadJson(rel) {
 }
 
 function loadCalendar() {
-  const csvPath = path.join(OPS_ROOT, "02_calendario_editorial_30_dias.csv");
+  const primaryCsvPath = path.join(OPS_ROOT, "02_calendario_editorial_30_dias.csv");
+  const fallbackCsvPath = path.join(ROOT, "data", "02_calendario_editorial_30_dias.csv");
+  const csvPath = fs.existsSync(primaryCsvPath) ? primaryCsvPath : fallbackCsvPath;
   const rows = parseCsv(fs.readFileSync(csvPath, "utf8"));
   const store = readStore();
   return rows.map((row) => {
@@ -62,39 +64,43 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.get("/api/dashboard", (_req, res) => {
-  const store = readStore();
-  const calendar = loadCalendar();
-  const tools = loadJson("data/tools.json").tools;
-  const pipeline = loadJson("data/pipeline.json").stages;
-  const byStage = pipeline.reduce((acc, s) => {
-    acc[s.id] = calendar.filter((c) => c.stage === s.id).length;
-    return acc;
-  }, {});
+  try {
+    const store = readStore();
+    const calendar = loadCalendar();
+    const tools = loadJson("data/tools.json").tools;
+    const pipeline = loadJson("data/pipeline.json").stages;
+    const byStage = pipeline.reduce((acc, s) => {
+      acc[s.id] = calendar.filter((c) => c.stage === s.id).length;
+      return acc;
+    }, {});
 
-  res.json({
-    connection: {
-      ...store.connection,
-      hasCredentials: Boolean(process.env.TIKTOK_CLIENT_KEY && process.env.TIKTOK_CLIENT_SECRET),
-      demoMode: String(process.env.TIKTOK_DEMO_MODE || "true").toLowerCase() !== "false",
-    },
-    summary: {
-      total: calendar.length,
-      byStage,
-      qaReady: calendar.filter((c) => c.qa_passed).length,
-      withAffiliate: calendar.filter((c) => c.affiliate_url).length,
-      published: calendar.filter((c) => c.stage === "metricas" || c.status === "Publicado").length,
-    },
-    pipeline,
-    tools,
-    contents: calendar,
-    decisions: store.decisions,
-    humanPending: [
-      !store.connection.openId ? "Conectar conta TikTok via OAuth" : null,
-      "Validar links afiliados no TikTok Shop Affiliate Center",
-      "Gerar/editar vídeos nas ferramentas externas quando o estágio exigir",
-      "Confirmar publicação pública (app TikTok precisa de auditoria para Direct Post público)",
-    ].filter(Boolean),
-  });
+    res.json({
+      connection: {
+        ...store.connection,
+        hasCredentials: Boolean(process.env.TIKTOK_CLIENT_KEY && process.env.TIKTOK_CLIENT_SECRET),
+        demoMode: String(process.env.TIKTOK_DEMO_MODE || "true").toLowerCase() !== "false",
+      },
+      summary: {
+        total: calendar.length,
+        byStage,
+        qaReady: calendar.filter((c) => c.qa_passed).length,
+        withAffiliate: calendar.filter((c) => c.affiliate_url).length,
+        published: calendar.filter((c) => c.stage === "metricas" || c.status === "Publicado").length,
+      },
+      pipeline,
+      tools,
+      contents: calendar,
+      decisions: store.decisions,
+      humanPending: [
+        !store.connection.openId ? "Conectar conta TikTok via OAuth" : null,
+        "Validar links afiliados no TikTok Shop Affiliate Center",
+        "Gerar/editar vídeos nas ferramentas externas quando o estágio exigir",
+        "Confirmar publicação pública (app TikTok precisa de auditoria para Direct Post público)",
+      ].filter(Boolean),
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: `Falha ao montar dashboard: ${err.message}` });
+  }
 });
 
 app.get("/api/tools", (_req, res) => {

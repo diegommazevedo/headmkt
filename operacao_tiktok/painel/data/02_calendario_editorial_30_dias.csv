@@ -1,0 +1,31 @@
+id_conteudo,status,objetivo,formato,duracao_seg,angulo,gancho_3s,cta,janela_publicacao,observacoes
+TTK-001,Planejado,Retencao e alcance,Video curto tutorial,28,Dor->Solucao,"Se isso falha no seu dia a dia, veja isso agora","Comenta 'guia' que envio a parte 2",12:00-14:00,Teste hook A
+TTK-002,Planejado,Autoridade de nicho,Lista rapida,24,3 erros comuns,"Pare de fazer isso hoje",Salva para revisar antes de comprar,19:00-21:00,Teste hook B
+TTK-003,Planejado,Engajamento,Reacao/comentario,30,Responder duvida real,"A pergunta que mais recebo e essa",Deixa sua duvida nos comentarios,19:00-21:00,Usar comentario fixado
+TTK-004,Planejado,Conversao indireta,Antes e depois,22,Transformacao visual,"Olha a diferenca em 10 segundos",Quer checklist? comenta CHECK,12:00-14:00,Sem promessas absolutas
+TTK-005,Planejado,Retencao,Storytelling curto,32,Erro->aprendizado,"Eu perdi tempo por causa disso",Compartilha com quem precisa,19:00-21:00,Final com loop visual
+TTK-006,Planejado,Alcance,Trend adaptada,21,Trend + contexto de nicho,"Trend do momento, mas util de verdade",Curte para eu trazer parte 2,12:00-14:00,Validar audio comercial
+TTK-007,Planejado,Comunidade,FAQ rapido,26,Quebra de objecao,"Nao e caro, e sobre escolher certo",Comenta sua faixa de preco,19:00-21:00,Coletar linguagem da audiencia
+TTK-008,Planejado,Retencao,Comparativo,30,Opcao A vs B,"A diferenca que ninguem explica",Salva para decidir depois,12:00-14:00,Inserir texto na tela
+TTK-009,Planejado,Autoridade,Bastidores,27,Processo real,"Como eu faco isso em menos tempo",Quer o template? comenta TEMPLATE,19:00-21:00,Humanizar sem expor dados sensiveis
+TTK-010,Planejado,Engajamento,Dueto/stitch,25,Opiniao tecnica,"Concordo com isso? depende",Me marca no seu stitch,19:00-21:00,Checar direitos do video base
+TTK-011,Planejado,Conversao indireta,Mini review,29,Uso pratico,"Testei por 7 dias, resultado real",Quer review completo? comenta REVIEW,12:00-14:00,Sem alegacoes medicas/financeiras
+TTK-012,Planejado,Retencao,Top 5,31,Curadoria,"Top 5 que realmente valem seu tempo",Salva para consultar depois,19:00-21:00,Contagem regressiva visual
+TTK-013,Planejado,Alcance,Trend adaptada,23,Humor contextual,"Todo mundo faz isso errado",Marca um amigo que faz isso,12:00-14:00,Evitar tom ofensivo
+TTK-014,Planejado,Autoridade,Tutorial passo a passo,34,Metodo replicavel,"Passo 1 e o que quase ninguem faz",Comenta 'passo' para checklist,19:00-21:00,Janela alta de explicacao
+TTK-015,Planejado,Engajamento,Resposta a mitos,28,Mito vs fato,"Mito ou verdade? vou provar agora",Qual mito quer na parte 2?,12:00-14:00,Checagem de veracidade
+TTK-016,Planejado,Conversao indireta,Unboxing funcional,26,Primeira impressao,"Abri e testei na hora",Quer link da lista de criterios?,19:00-21:00,Nao forjar espontaneidade
+TTK-017,Planejado,Retencao,Checklist visual,24,Praticidade,"Se tiver 20 segundos, resolve isso",Salva esse checklist,12:00-14:00,Overlay com bullets
+TTK-018,Planejado,Alcance,Trend adaptada,21,Som em alta + utilidade,"Trend sem enrolacao: aplica assim",Curte para mais tendencias uteis,19:00-21:00,Revisar fit com nicho
+TTK-019,Planejado,Autoridade,Case anonimo,30,Problema real resolvido,"O que mudou depois desse ajuste",Quer que eu destrinche o processo?,12:00-14:00,Anonimizar totalmente
+TTK-020,Planejado,Engajamento,Quiz,25,Interacao,"Voce escolheria A ou B?",Responde nos comentarios A/B,19:00-21:00,Ideal para aquecer comunidade
+TTK-021,Planejado,Conversao indireta,Tutorial objetivo,27,Resultado rapido,"Em 3 passos voce evita esse erro",Compartilha com sua equipe,12:00-14:00,Plano fechado no final
+TTK-022,Planejado,Retencao,Historia curta,33,Conflito->solucao,"Eu quase desisti por causa disso",Quer o resumo em texto?,19:00-21:00,Legenda forte para sem-audio
+TTK-023,Planejado,Alcance,Trend adaptada,22,Meme contextual,"Quando voce descobre isso tarde",Marca quem precisa ver hoje,12:00-14:00,Evitar saturacao de meme
+TTK-024,Planejado,Autoridade,Comparativo pratico,30,Custo-beneficio,"Mais caro nem sempre e melhor",Comenta seu caso que eu respondo,19:00-21:00,Sem recomendacao individual arriscada
+TTK-025,Planejado,Engajamento,Reacao a noticia,29,Atualidade do nicho,"Isso mudou as regras do jogo",Qual sua opiniao sincera?,12:00-14:00,Separar fato de opiniao
+TTK-026,Planejado,Conversao indireta,Demo em contexto real,31,Uso cotidiano,"Olha como encaixa na rotina",Salva para testar depois,19:00-21:00,Mostrar uso sem exagero
+TTK-027,Planejado,Retencao,Erro comum,24,Alertar e corrigir,"Se voce faz isso, pare agora",Compartilha para evitar erro,12:00-14:00,Evitar tom de ataque
+TTK-028,Planejado,Alcance,Trend adaptada,21,Som em alta + dica,"Trend que realmente ajuda",Curte se quer serie semanal,19:00-21:00,Validar licenca do audio
+TTK-029,Planejado,Autoridade,Resumo semanal,35,Curadoria e opiniao,"O que valeu a pena nessa semana",Comenta tema da proxima semana,12:00-14:00,Excelente para consolidar comunidade
+TTK-030,Planejado,Engajamento+insight,Pedido de feedback,26,Cocriação,"Vou ajustar o canal com base nisso",Responde enquete no comentario fixado,19:00-21:00,Coletar dados qualitativos
